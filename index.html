@@ -2,107 +2,116 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 - بطاقة تهنئة خاصة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #3d080a;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0b1220;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 20px;
+      background: #3d080a;
     }
-    .card {
+    .screen {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      max-width: 430px;
-      background: #162238;
-      border-radius: 22px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      height: 100%;
+      object-fit: contain;
+      cursor: pointer;
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
-    h1 { margin: 0 0 8px; font-size: 32px; }
-    p { margin: 0 0 18px; color: #cbd5e1; line-height: 1.6; }
-    .gallery {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
+    .screen.hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
     }
-    .gallery img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      border-radius: 14px;
-      background: #0f172a;
-    }
-    .controls {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    button {
-      border: 0;
+    .audio-pill {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(20, 4, 5, 0.72);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.35);
       border-radius: 999px;
-      padding: 11px 20px;
-      font-size: 15px;
-      font-weight: 600;
+      padding: 8px 16px;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
       cursor: pointer;
     }
-    .primary { background: #38bdf8; color: #082f49; }
-    .secondary { background: #334155; color: #f8fafc; }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>2027</h1>
-    <p id="msg">بطاقة تهنئة خاصة — سنة سعيدة ومليئة بالنجاح والراحة.</p>
-
-    <div id="content">
-      <div class="gallery">
-        <img src="https://files.catbox.moe/b16gw4.png" alt="صورة 1" />
-        <img src="https://files.catbox.moe/zcifa0.png" alt="صورة 2" />
-      </div>
-
-      <audio id="bgm" src="https://files.catbox.moe/al5z2y.mp3" loop preload="metadata"></audio>
-    </div>
-
-    <div class="controls">
-      <button class="primary" id="audioBtn" type="button">تشغيل الأغنية</button>
-      <button class="secondary" id="toggleBtn" type="button">إغلاق</button>
-    </div>
+  <div class="stage">
+    <img
+      id="cover"
+      class="screen"
+      src="https://files.catbox.moe/zcifa0.png"
+      alt="Tap to open"
+    />
+    <img
+      id="letter"
+      class="screen hidden"
+      src="https://files.catbox.moe/b16gw4.png"
+      alt="2027 Letter"
+    />
   </div>
 
+  <audio id="bgm" src="https://files.catbox.moe/al5z2y.mp3" loop preload="auto"></audio>
+  <button id="audioBtn" class="audio-pill" type="button">تشغيل الصوت</button>
+
   <script>
+    const cover = document.getElementById('cover');
+    const letter = document.getElementById('letter');
     const audio = document.getElementById('bgm');
     const audioBtn = document.getElementById('audioBtn');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const content = document.getElementById('content');
+    let opened = false;
 
-    audioBtn.addEventListener('click', async () => {
-      if (audio.paused) {
+    async function toggleAudio(forcePlay = false) {
+      if (forcePlay || audio.paused) {
         try {
           await audio.play();
-          audioBtn.textContent = 'إيقاف الأغنية';
+          audioBtn.textContent = 'إيقاف الصوت';
         } catch (e) {
-          audioBtn.textContent = 'تعذر التشغيل';
+          audioBtn.textContent = 'اضغط لتشغيل الصوت';
         }
       } else {
         audio.pause();
-        audioBtn.textContent = 'تشغيل الأغنية';
+        audioBtn.textContent = 'تشغيل الصوت';
       }
+    }
+
+    cover.addEventListener('click', async () => {
+      if (opened) return;
+      opened = true;
+      cover.classList.add('hidden');
+      letter.classList.remove('hidden');
+      await toggleAudio(true);
     });
 
-    toggleBtn.addEventListener('click', () => {
-      const isHidden = content.classList.toggle('hidden');
-      toggleBtn.textContent = isHidden ? 'فتح البطاقة' : 'إغلاق';
+    letter.addEventListener('click', () => {
+      opened = false;
+      letter.classList.add('hidden');
+      cover.classList.remove('hidden');
+    });
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleAudio(false);
     });
   </script>
 </body>
